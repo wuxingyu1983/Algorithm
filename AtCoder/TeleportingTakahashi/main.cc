@@ -71,7 +71,21 @@ int main()
     // init
     init_factorial();
 
-    
+    // 坐标系转换
+    int p = x + y, q = x - y;
+    int start = max(abs(p), abs(q));
+    int end = n - abs(z);
+
+    p = abs(p);
+    q = abs(q);
+    z = abs(z);
+
+    long long ans = 0;
+    for (int step = start; step <= end; step++)
+    {
+    }
+
+    cout << ans << "\n";
 
     return 0;
 }

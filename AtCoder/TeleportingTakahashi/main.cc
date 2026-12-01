@@ -81,8 +81,22 @@ int main()
     z = abs(z);
 
     long long ans = 0;
-    for (int step = start; step <= end; step++)
+    if ((end - start) % 2 == 0)
     {
+        for (int step = start; step <= end; step += 2)
+        {
+            long long tmp = 0;
+
+            tmp = (get_comb(step, (step - p) / 2) * get_comb(step, (step - q) / 2)) % MOD;
+            tmp *= get_comb(n, step);
+            tmp %= MOD;
+
+            tmp *= get_comb(n - step, (n - step - z) / 2);
+            tmp %= MOD;
+
+            ans += tmp;
+            ans %= MOD;
+        }
     }
 
     cout << ans << "\n";

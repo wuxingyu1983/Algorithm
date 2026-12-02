@@ -21,7 +21,6 @@
 using namespace std;
 
 const int MAXX = 300000001;
-bitset<MAXX> a;
 
 int main()
 {
@@ -30,11 +29,12 @@ int main()
 
     int n;
     cin >> n;
+    vector<int> a;
     for (int i = 0; i < n; i++)
     {
         int x;
         cin >> x;
-        a[x] = 1;
+        a.push_back(x);
     }
 
     vector<int> b;
@@ -55,6 +55,46 @@ int main()
         int x;
         cin >> x;
         c.push_back(x);
+    }
+
+    vector<int> offset;
+    for (int i = 0; i < m; i++)
+    {
+        for (int j = 0; j < l; j++)
+        {
+            offset.push_back(b[i] + c[j]);
+        }
+    }
+
+    set<int> dp;
+    for (int i = 0; i < offset.size(); i++)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            dp.insert(offset[i] + a[j]);
+        }
+    }
+
+    int q;
+    vector<int> qs;
+    cin >> q;
+    for (int i = 0; i < q; i++)
+    {
+        int x;
+        cin >> x;
+        qs.push_back(x);
+    }
+
+    for (int i = 0; i < q; i++)
+    {
+        if (dp.count(qs[i]))
+        {
+            cout << "Yes\n";
+        }
+        else
+        {
+            cout << "No\n";
+        }
     }
 
     return 0;

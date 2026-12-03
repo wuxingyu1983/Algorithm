@@ -39,13 +39,13 @@ int main()
 
     int offset = r;
 
-    for (int i = 1; i <= r; i++)
+    for (int y = 1; y <= r; y++)
     {
-        for (int j = 1; j <= c; j++)
+        for (int x = 1; x <= c; x++)
         {
-            if ('x' == s[i - 1][j - 1])
+            if ('x' == s[y - 1][x - 1])
             {
-                dp[i + j][i - j + offset] = 1;
+                dp[x + y][x - y + offset] = 1;
             }
         }
     }
@@ -73,15 +73,15 @@ int main()
 
     int ans = 0;
 
-    for (int i = k; i <= r - k + 1; i++)
+    for (int y = k; y <= r - k + 1; y++)
     {
-        for (int j = 1; j <= c - k + 1; j++)
+        for (int x = k; x <= c - k + 1; x++)
         {
-            int maxP = i + k - 1 + j;
-            int maxQ = i + k - 1 - j + offset;
+            int maxP = x + k - 1 + y;
+            int maxQ = x + k - 1 - y + offset;
 
-            int minP = i - (k - 1) + j;
-            int minQ = i - (k - 1) - j + offset;
+            int minP = x - (k - 1) + y;
+            int minQ = x - (k - 1) - y + offset;
 
             int cnt = dp[maxP][maxQ];
 

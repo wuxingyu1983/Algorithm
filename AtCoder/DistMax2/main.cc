@@ -23,8 +23,8 @@ using namespace std;
 class Point
 {
 public:
-    int x, y;
-    Point(int _x, int _y) : x(_x), y(_y) {}
+    long long x, y;
+    Point(long long _x, long long _y) : x(_x), y(_y) {}
     Point() : x(0), y(0) {}
 };
 
@@ -118,31 +118,86 @@ int main()
     vector<Point> points(n);
     for (int i = 0; i < n; i++)
     {
-        int x, y;
+        long long x, y;
         cin >> x >> y;
         points[i] = Point(x, y);
     }
 
-    sort(points.begin(), points.end(), [](const Point &a, const Point &b)
-         { return a.x < b.x; });
+    long long d = 0;
 
-    SegmentTree<int> seg_tree1(n);  // max
-    SegmentTree<int> seg_tree2(n);  // min
-
-    for (int i = 0; i < n; i++)
     {
-        seg_tree1.update(i, i, points[i].y);
-        seg_tree2.update(i, i, 0 - points[i].y);
+        sort(points.begin(), points.end(), [](const Point &a, const Point &b)
+             { return a.x < b.x; });
+
+        SegmentTree<long long> seg_tree1(n); // max
+        SegmentTree<long long> seg_tree2(n); // min
+
+        for (int i = 0; i < n; i++)
+        {
+            seg_tree1.update(i, i, points[i].y);
+            seg_tree2.update(i, i, 0 - points[i].y);
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            auto it = upper_bound(points.begin(), points.end(), Point(points[i].x + d, 0), [](const Point &a, const Point &b)
+                                  { return a.x < b.x; });
+            while (it != points.end())
+            {
+                int j = it - points.begin();
+                long long max_y = seg_tree1.query(j, n - 1);
+                long long min_y = 0 - seg_tree2.query(j, n - 1);
+                if ((it->x - points[i].x) <= abs(max_y - points[i].y) || (it->x - points[i].x) <= abs(points[i].y - min_y))
+                {
+                    d = it->x - points[i].x;
+                    it = upper_bound(points.begin(), points.end(), Point(points[i].x + d, 0), [](const Point &a, const Point &b)
+                                     { return a.x < b.x; });
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
+    }
+    
+    {
+        sort(points.begin(), points.end(), [](const Point &a, const Point &b)
+             { return a.y < b.y; });
+
+        SegmentTree<long long> seg_tree1(n); // max
+        SegmentTree<long long> seg_tree2(n); // min
+
+        for (int i = 0; i < n; i++)
+        {
+            seg_tree1.update(i, i, points[i].x);
+            seg_tree2.update(i, i, 0 - points[i].x);
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            auto it = upper_bound(points.begin(), points.end(), Point(0, points[i].y + d), [](const Point &a, const Point &b)
+                                  { return a.y < b.y; });
+            while (it != points.end())
+            {
+                int j = it - points.begin();
+                long long max_x = seg_tree1.query(j, n - 1);
+                long long min_x = 0 - seg_tree2.query(j, n - 1);
+                if ((it->y - points[i].y) <= abs(max_x - points[i].x) || (it->y - points[i].y) <= abs(points[i].x - min_x))
+                {
+                    d = it->y - points[i].y;
+                    it = upper_bound(points.begin(), points.end(), Point(0, points[i].y + d), [](const Point &a, const Point &b)
+                                     { return a.y < b.y; });
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
     }
 
-    int ans = 0;
-
-    for (int i = 0; i < n; i++)
-    {
-        
-    }    
-
-    cout << ans << "\n";
+    cout << d << "\n";
 
     return 0;
 }

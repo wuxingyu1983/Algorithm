@@ -20,6 +20,12 @@
 
 using namespace std;
 
+class Point
+{
+public:
+    int v[3];
+    Point() {}
+};
 
 template <typename T>
 class SegmentTree {
@@ -109,14 +115,17 @@ int main()
     cin >> n;
 
     vector<int> ws(n);
-    vector<vector<int>> a(n, vector<int>(3));
+    vector<Point> points(n);
     for (int i = 0; i < n; i++)
     {
         // h, w, d
-        cin >> a[i][0] >> a[i][1] >> a[i][2];
-        sort(a[i].begin(), a[i].end());
-        ws[i] = a[i][1];
+        cin >> points[i].v[0] >> points[i].v[1] >> points[i].v[2];
+        sort(points[i].v, points[i].v + 3);
+        ws[i] = points[i].v[1];
     }
+
+    sort(points.begin(), points.end(), [](const Point &a, const Point &b)
+         { return a.v[0] < b.v[0]; });
 
     // 排序、去重
     sort(ws.begin(), ws.end());
@@ -124,7 +133,7 @@ int main()
 
     for (int i = 0; i < n; i++)
     {
-        a[i][1] = lower_bound(ws.begin(), ws.end(), a[i][1]) - ws.begin();
+        points[i].v[1] = lower_bound(ws.begin(), ws.end(), points[i].v[1]) - ws.begin();
     }
 
     string ans = "No";
@@ -135,32 +144,32 @@ int main()
     {
         if (n - 1 == i)
         {
-            pre = a[i][0];
+            pre = points[i].v[0];
         }
         else
         {
-            if (pre != a[i][0])
+            if (pre != points[i].v[0])
             {
                 for (int j = i + 1; j < n; j++)
                 {
-                    if (a[j][0] != pre)
+                    if (points[j].v[0] != pre)
                     {
                         break;
                     }
                     else
                     {
-                        if (seg_tree.query(a[j][1], a[j][1]) < a[j][2])
+                        if (seg_tree.query(points[j].v[1], points[j].v[1]) < points[j].v[2])
                         {
-                            seg_tree.update(a[j][1], a[j][1], a[j][2]);
+                            seg_tree.update(points[j].v[1], points[j].v[1], points[j].v[2]);
                         }
                     }
                 }
 
-                pre = a[i][0];
+                pre = points[i].v[0];
             }
 
-            int max_d = seg_tree.query(a[i][1] + 1, ws.size());
-            if (max_d > a[i][2])
+            int max_d = seg_tree.query(points[i].v[1] + 1, ws.size());
+            if (max_d > points[i].v[2])
             {
                 ans = "Yes";
                 break;

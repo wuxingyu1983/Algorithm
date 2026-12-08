@@ -136,7 +136,6 @@ int main()
         if (n - 1 == i)
         {
             pre = a[i][0];
-            seg_tree.update(a[i][1], a[i][1], a[i][2]);
         }
         else
         {
@@ -159,7 +158,7 @@ int main()
 
                 pre = a[i][0];
             }
-            
+
             int max_d = seg_tree.query(a[i][1] + 1, ws.size());
             if (max_d > a[i][2])
             {

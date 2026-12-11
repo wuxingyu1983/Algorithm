@@ -28,7 +28,7 @@ int main()
     long long s, n;
     cin >> s >> n;
 
-    vector<long long> values, weights;
+    vector<vector<long long>> buckets(s + 1, vector<long long>());
     vector<long long> dp(s + 1, -1);
     dp[0] = 0;
     long long ans = 0;
@@ -43,8 +43,7 @@ int main()
         {
             if (s >= w * min(pre, k))
             {
-                values.push_back(v * min(pre, k));
-                weights.push_back(w * min(pre, k));
+                buckets[w * min(pre, k)].push_back(v * min(pre, k));
             }
 
             k -= pre;
@@ -52,14 +51,22 @@ int main()
         }
     }
 
-    for (int i = 0; i < values.size(); i++)
+    for (int i = 1; i <= s; i++)
     {
-        for (long long j = s - weights[i]; j >= 0; j--)
+        if (0 < buckets[i].size())
         {
-            if (dp[j] != -1)
+            sort(buckets[i].begin(), buckets[i].end(), greater<long long>());
+
+            for (int j = 0; j < min((int)(s / i), (int)buckets[i].size()); j++)
             {
-                dp[j + weights[i]] = max(dp[j + weights[i]], dp[j] + values[i]);
-                ans = max(ans, dp[j + weights[i]]);
+                for (long long l = s - i; l >= 0; l--)
+                {
+                    if (dp[l] != -1)
+                    {
+                        dp[l + i] = max(dp[l + i], dp[l] + buckets[i][j]);
+                        ans = max(ans, dp[l + i]);
+                    }
+                }
             }
         }
     }

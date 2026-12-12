@@ -24,6 +24,7 @@ vector<long long> primes = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 
 
 vector<long long> dp(10005);
 vector<int> pre(10005, -1);
+const int MAXN = 10000;
 
 int main()
 {
@@ -32,7 +33,28 @@ int main()
 
     // init
     {
-        
+        dp[0] = 1;
+        for (int i = 0; i < primes.size(); i++)
+        {
+            for (int j = MAXN - primes[i]; j >= 0; j--)
+            {
+                if (dp[j] > 0)
+                {
+                    long long tmp = primes[i];
+
+                    while (j + tmp <= MAXN)
+                    {
+                        if (dp[j + tmp] < dp[j] * tmp)
+                        {
+                            dp[j + tmp] = dp[j] * tmp;
+                            pre[j + tmp] = tmp;
+                        }
+
+                        tmp *= primes[i];
+                    }
+                }
+            }
+        }
     }
 
     int d;

@@ -65,7 +65,17 @@ int main()
         int n;
         cin >> n;
 
+        vector<int> vec;
+        int curr = n;
+        while (0 < n)
+        {
+            vec.push_back(pre[curr]);
+            curr = n - pre[curr];
+        }
 
+        sort(vec.begin(), vec.end());
+
+        
     }
 
     return 0;

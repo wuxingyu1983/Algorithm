@@ -24,7 +24,6 @@ vector<long long> primes = {1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 4
 
 vector<long long> dp(10005);
 vector<int> pre(10005, -1);
-const int MAXN = 10000;
 
 int main()
 {
@@ -41,6 +40,8 @@ int main()
         cin >> ns[i];
         maxn = max(maxn, ns[i]);
     }
+
+    vector<int> maxIdx(maxn + 1, 0);
 
     // init
     {
@@ -72,41 +73,51 @@ int main()
                 }
             }
         }
+
+        maxIdx[1] = 1;
+        long long maxDp = 1;
+        for (int i = 2; i <= maxn; i++)
+        {
+            if (dp[i] > maxDp)
+            {
+                maxDp = dp[i];
+                maxIdx[i] = i;
+            }
+            else
+            {
+                maxIdx[i] = maxIdx[i - 1];
+            }
+        }
     }
 
-    for (int n: ns)
+    for (int n : ns)
     {
         vector<int> vec;
-        int curr = n;
+        int curr = maxIdx[n];
         while (0 < curr)
         {
             vec.push_back(pre[curr]);
             curr = curr - pre[curr];
         }
 
-        if (1 == vec.size())
-        {
-            for (int i = 1; i <= n; i++)
-            {
-                cout << i << " ";
-            }
-        }
-        else
-        {
-            sort(vec.begin(), vec.end());
+        sort(vec.begin(), vec.end());
 
-            for (int i = 0, curr = 1; i < vec.size(); i++)
-            {
-                for (int j = 1; j < vec[i]; j++)
-                {
-                    cout << curr + j << " ";
-                }
-                cout << curr << " ";
-
-                curr += vec[i];
-            }
+        for (int i = 1; i <= n - maxIdx[n]; i++)
+        {
+            cout << i << " ";
         }
 
+        for (int i = 0, curr = n - maxIdx[n] + 1; i < vec.size(); i++)
+        {
+            for (int j = 1; j < vec[i]; j++)
+            {
+                cout << curr + j << " ";
+            }
+            cout << curr << " ";
+
+            curr += vec[i];
+        }
+    
         cout << "\n";
     }
 

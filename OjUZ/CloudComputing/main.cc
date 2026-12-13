@@ -257,7 +257,7 @@ int main()
     vector<long long> budget(sumBudget + 1);
     budget[orders[0].c] = orders[0].v;
     long long minCost = st.query(orders[0].f, orders[0].c, MAXF, MAXC);
-    ans = max(ans, orders[0].v) + minCost;
+    ans = max(ans, orders[0].v + minCost);
 
     for (int i = 1; i < m; i++)
     {
@@ -270,7 +270,7 @@ int main()
                     budget[j + orders[i].c] = budget[j] + orders[i].v;
 
                     long long minCost = st.query(orders[i].f, j + orders[i].c, MAXF, MAXC);
-                    ans = max(ans, budget[j + orders[i].c]) + minCost;
+                    ans = max(ans, budget[j + orders[i].c] + minCost);
                 }
             }
         }
@@ -280,7 +280,7 @@ int main()
             budget[orders[i].c] = orders[i].v;
 
             long long minCost = st.query(orders[i].f, orders[i].c, MAXF, MAXC);
-            ans = max(ans, orders[i].v) + minCost;
+            ans = max(ans, orders[i].v + minCost);
         }
     }
 

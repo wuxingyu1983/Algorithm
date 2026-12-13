@@ -71,5 +71,17 @@ int main()
     sort(feqs.begin(), feqs.end());
     feqs.erase(unique(feqs.begin(), feqs.end()), feqs.end());
 
+    for (int i = 0; i < n; i++)
+    {
+        computers[i].f = lower_bound(feqs.begin(), feqs.end(), computers[i].f) - feqs.begin();
+    }
+ 
+    for (int i = 0; i < m; i++)
+    {
+        orders[i].f = lower_bound(feqs.begin(), feqs.end(), orders[i].f) - feqs.begin();
+    }
+
+    
+
     return 0;
 }

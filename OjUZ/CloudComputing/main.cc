@@ -223,7 +223,9 @@ int main()
          { return a.f < b.f; });
 
     // 以 f, c 构造二维坐标系，f 最大值是 2000+2000=4000， c 最大值是 50x2000=100000
-    DynamicMaxSegTree2D st(0, 4001LL, 0, 100000LL);
+    const long long MAXF = 4001LL;
+    const long long MAXC = 100000LL;
+    DynamicMaxSegTree2D st(0, MAXF, 0, MAXC);
 
     vector<long long> cost(sumCost + 1);    // cost[c] 相当于 cost[f][c]
     cost[computers[n - 1].c] = computers[n - 1].v;
@@ -239,14 +241,50 @@ int main()
                 if (0 == cost[j + computers[i].c] || cost[j + computers[i].c] > cost[j] + computers[i].v)
                 {
                     cost[j + computers[i].c] = cost[j] + computers[i].v;
-
                     st.update(computers[i].f, computers[i].c + j, 0LL - cost[j + computers[i].c]);
                 }
             }
         }
+
+        if (0 == cost[computers[i].c] || cost[computers[i].c] > computers[i].v)
+        {
+            cost[computers[i].c] = computers[i].v;
+            st.update(computers[i].f, computers[i].c, 0LL - computers[i].v);
+        }
     }
 
+    long long ans = 0;
     vector<long long> budget(sumBudget + 1);
+    budget[orders[0].c] = orders[0].v;
+    long long minCost = st.query(orders[0].f, orders[0].c, MAXF, MAXC);
+    ans = max(ans, orders[0].v) + minCost;
+
+    for (int i = 1; i < m; i++)
+    {
+        for (int j = sumBudget; j > 0; j--)
+        {
+            if (budget[j])
+            {
+                if (0 == budget[j + orders[i].c] || budget[j + orders[i].c] < budget[j] + orders[i].v)
+                {
+                    budget[j + orders[i].c] = budget[j] + orders[i].v;
+
+                    long long minCost = st.query(orders[i].f, j + orders[i].c, MAXF, MAXC);
+                    ans = max(ans, budget[j + orders[i].c]) + minCost;
+                }
+            }
+        }
+
+        if (0 == budget[orders[i].c] || budget[orders[i].c] < orders[i].v)
+        {
+            budget[orders[i].c] = orders[i].v;
+
+            long long minCost = st.query(orders[i].f, orders[i].c, MAXF, MAXC);
+            ans = max(ans, orders[i].v) + minCost;
+        }
+    }
+
+    cout << ans << "\n";
 
     return 0;
 }

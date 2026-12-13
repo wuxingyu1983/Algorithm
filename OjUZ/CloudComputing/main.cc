@@ -30,13 +30,46 @@ public:
     Computer() : c(0), f(0), v(0) {}
 };
 
+class Order
+{
+public:
+    int c, f;
+    long long v;
+
+    Order(int _c, int _f, long long _v) : c(_c), f(_f), v(_v) {}
+    Order() : c(0), f(0), v(0) {}
+};
+
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    vector<int> feqs;
 
+    int n;
+    cin >> n;
+
+    vector<Computer> computers(n);
+    for (int i = 0; i < n; i++)
+    {
+        cin >> computers[i].c >> computers[i].f >> computers[i].v;
+        feqs.push_back(computers[i].f);
+    }
+
+    int m;
+    cin >> m;
+
+    vector<Order> orders(n);
+    for (int i = 0; i < m; i++)
+    {
+        cin >> orders[i].c >> orders[i].f >> orders[i].v;
+        feqs.push_back(orders[i].v);
+    }
+
+    // 排序、去重
+    sort(feqs.begin(), feqs.end());
+    feqs.erase(unique(feqs.begin(), feqs.end()), feqs.end());
 
     return 0;
 }

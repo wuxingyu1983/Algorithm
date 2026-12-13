@@ -81,7 +81,13 @@ int main()
         orders[i].f = lower_bound(feqs.begin(), feqs.end(), orders[i].f) - feqs.begin();
     }
 
+    sort(computers.begin(), computers.end(), [](const Computer &a, const Computer &b)
+         { return a.f > b.f; });
+    sort(orders.begin(), orders.end(), [](const Order &a, const Order &b)
+         { return a.f > b.f; });
+
     
+        
 
     return 0;
 }

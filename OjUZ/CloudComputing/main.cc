@@ -40,6 +40,8 @@ public:
     Order() : c(0), f(0), v(0) {}
 };
 
+int pos[100005];
+
 int main()
 {
     ios::sync_with_stdio(false);
@@ -50,12 +52,33 @@ int main()
     int n;
     cin >> n;
 
+    int sum = 0;
+    bitset<100005> mask;
     vector<Computer> computers(n);
     for (int i = 0; i < n; i++)
     {
         cin >> computers[i].c >> computers[i].f >> computers[i].v;
         feqs.push_back(computers[i].f);
+
+        sum += computers[i].c;
+
+        mask |= mask << computers[i].c;
+        mask[computers[i].c] = 1;
     }
+
+    vector<int> idxInDP;
+    idxInDP.push_back(0);
+
+    for (int i = 1; i <= sum; i++)
+    {
+        if (mask[i])
+        {
+            pos[i] = idxInDP.size();
+            idxInDP.push_back(i);
+        }
+    }
+
+    vector<vector<long long>> dp(n, vector<long long>(idxInDP.size() + 1));
 
     int m;
     cin >> m;
@@ -82,9 +105,9 @@ int main()
     }
 
     sort(computers.begin(), computers.end(), [](const Computer &a, const Computer &b)
-         { return a.f > b.f; });
+         { return a.f < b.f; });
     sort(orders.begin(), orders.end(), [](const Order &a, const Order &b)
-         { return a.f > b.f; });
+         { return a.f < b.f; });
 
     
         

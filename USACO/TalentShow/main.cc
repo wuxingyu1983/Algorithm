@@ -181,11 +181,11 @@ struct Bitset
     }
 };
 
-const int MAXN = 255;
-const int MAXW = 1000;
+const int MAXN = 253;
+const int MAXW = 1003;
 
-vector<long long> dp(250005);
-
+vector<long long> dp(250003);
+vector<Bitset> dp1(250003, Bitset(MAXW));
 
 int main()
 {
@@ -195,10 +195,53 @@ int main()
     int N, W;
     cin >> N >> W;
 
+    int sumT = 0;
     for (int i = 0; i < W; i++)
     {
         int w, t;
         cin >> w >> t;
+
+        for (int j = 1; j <= sumT; j++)
+        {
+            if (w >= W)
+            {
+                int idx = dp1[j].find_first(1, W);
+                if (0 < idx)
+                {
+                    if (0 == dp[j + t] || dp[j + t] > idx + w)
+                    {
+                        dp[j + t] = idx + w;
+                    }
+                }
+            }
+            else
+            {
+                int idx = dp1[j].find_first(W - w, W);
+                if (0 < idx)
+                {
+                    if (0 == dp[j + t] || dp[j + t] > idx + w)
+                    {
+                        dp[j + t] = idx + w;
+                    }
+                }
+
+                dp1[j + t] = (dp1[j] << w) | dp1[j + t];
+            }
+        }
+
+        if (w >= W)
+        {
+            if (0 == dp[t] || dp[t] > w)
+            {
+                dp[t] = w;
+            }
+        }
+        else
+        {
+            dp1[t].set(w);
+        }
+
+        sumT += t;
     }
     
 

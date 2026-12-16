@@ -192,17 +192,25 @@ int main()
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
+    freopen("talent.in", "r", stdin);
+    freopen("talent.out", "w", stdout);
+
     int N, W;
     cin >> N >> W;
 
     int sumT = 0;
-    for (int i = 0; i < W; i++)
+    for (int i = 0; i < N; i++)
     {
         int w, t;
         cin >> w >> t;
 
-        for (int j = 1; j <= sumT; j++)
+        for (int j = sumT; j > 0; j--)
         {
+            if (dp[j] && (0 == dp[j + t] || dp[j + t] > dp[j] + w))
+            {
+                dp[j + t] = dp[j] + w;
+            }
+            
             if (w >= W)
             {
                 int idx = dp1[j].find_first(1, W);
@@ -243,7 +251,17 @@ int main()
 
         sumT += t;
     }
-    
+ 
+    double ans = 0;
+    for (int i = 1; i <= sumT; i++)
+    {
+        if (0 < dp[i])
+        {
+            ans = max(ans, (double)i / (double)dp[i]);
+        }
+    }
+
+    cout << trunc(ans * 1000.0) << "\n";
 
     return 0;
 }

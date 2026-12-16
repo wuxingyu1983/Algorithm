@@ -181,6 +181,12 @@ struct Bitset
     }
 };
 
+const int MAXN = 255;
+const int MAXW = 1000;
+
+vector<long long> dp(250005);
+
+
 int main()
 {
     ios::sync_with_stdio(false);

@@ -31,6 +31,19 @@ public:
     Word() : len(0), type(0) {}
 };
 
+long long myPower(const long long x, const int y)
+{
+    long long ret = 1;
+
+    for (int i = 0; i < y; i++)
+    {
+        ret *= x;
+        ret %= MOD;
+    }
+
+    return ret;
+}
+
 int main()
 {
     ios::sync_with_stdio(false);
@@ -91,6 +104,30 @@ int main()
     }
     
     long long ans = 0;
+
+    for (int i = 0; i < 26; i++)
+    {
+        if (lines[i])
+        {
+            long long tmp = 0;
+
+            for (const auto &[key, val] : typeSums)
+            {
+                tmp += myPower(val, lines[i]);
+                tmp %= MOD;
+            }
+
+            if (0 == ans)
+            {
+                ans = tmp;
+            }
+            else
+            {
+                ans *= tmp;
+                ans %= MOD;
+            }
+        }
+    }
 
     cout << ans << "\n";
     

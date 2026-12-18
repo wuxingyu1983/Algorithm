@@ -54,5 +54,24 @@ int main()
     vector<long long> dp(k + 1);
     dp[0] = 1;
 
+    for (int ik = 1; ik <= k; ik++)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            if (0 > ik - words[i].len)
+            {
+                break;
+            }
+
+            if (dp[ik - words[i].len])
+            {
+                dp[ik] += dp[ik - words[i].len];
+                dp[ik] %= MOD;
+            }
+        }
+    }
+
+    
+    
     return 0;
 }

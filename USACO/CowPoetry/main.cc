@@ -71,6 +71,16 @@ int main()
         }
     }
 
+    unordered_map<int, long long> typeSums;
+    for (int i = 0; i < n; i++)
+    {
+        if (0 <= k - words[i].len && dp[k - words[i].len])
+        {
+            typeSums[words[i].type] += dp[k - words[i].len];
+            typeSums[words[i].type] %= MOD;
+        }
+    }
+
     
     
     return 0;

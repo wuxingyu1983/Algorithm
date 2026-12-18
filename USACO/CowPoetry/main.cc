@@ -31,17 +31,19 @@ public:
     Word() : len(0), type(0) {}
 };
 
-long long myPower(const long long x, const int y)
+long long mod_pow(long long base, int exp)
 {
-    long long ret = 1;
-
-    for (int i = 0; i < y; i++)
+    long long res = 1;
+    while (exp > 0)
     {
-        ret *= x;
-        ret %= MOD;
+        if (exp & 1)
+        {
+            res = res * base % MOD;
+        }
+        base = base * base % MOD;
+        exp >>= 1;
     }
-
-    return ret;
+    return res;
 }
 
 int main()
@@ -113,7 +115,7 @@ int main()
 
             for (const auto &[key, val] : typeSums)
             {
-                tmp += myPower(val, lines[i]);
+                tmp += mod_pow(val, lines[i]);
                 tmp %= MOD;
             }
 

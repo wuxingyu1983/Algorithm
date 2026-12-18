@@ -23,6 +23,14 @@ using namespace std;
 
 const long long MOD = 1000000007;
 
+class Word
+{
+public:
+    int len, type;
+    Word(int _l, int _t) : len(_l), type(_t) {}
+    Word() : len(0), type(0) {}
+};
+
 int main()
 {
     ios::sync_with_stdio(false);
@@ -34,11 +42,17 @@ int main()
     int n, m, k;
     cin >> n >> m >> k;
 
-    vector<int> s(n), c(n);
+    vector<Word> words(n);
     for (int i = 0; i < n; i++)
     {
-        cin >> s[i] >> c[i];
+        cin >> words[i].len >> words[i].type;
     }
+
+    sort(words.begin(), words.end(), [](const Word &a, const Word &b)
+         { return a.len < b.len; });
+
+    vector<long long> dp(k + 1);
+    dp[0] = 1;
 
     return 0;
 }

@@ -81,7 +81,18 @@ int main()
         }
     }
 
+    vector<int> lines(27, 0);
+    for (int i = 0; i < m; i++)
+    {
+        char t;
+        cin >> t;
+
+        lines[t - 'A'] ++;
+    }
     
+    long long ans = 0;
+
+    cout << ans << "\n";
     
     return 0;
 }

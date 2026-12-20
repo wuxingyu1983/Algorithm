@@ -54,25 +54,26 @@ int main()
             {
                 if (0 < dp[i - 1][j][k])
                 {
-                    if (x >= k + j * (workers[i] - workers[i - 1]))
+                    int newK = k + j * (workers[i] - workers[i - 1]);
+                    if (x >= newK)
                     {
                         // 自成一队
-                        dp[i][j][k + j * (workers[i] - workers[i - 1])] += dp[i - 1][j][k];
-                        dp[i][j][k + j * (workers[i] - workers[i - 1])] %= MOD;
+                        dp[i][j][newK] += dp[i - 1][j][k];
+                        dp[i][j][newK] %= MOD;
 
                         // 开启一个新团队
-                        dp[i][j + 1][k + j * (workers[i] - workers[i - 1])] += dp[i - 1][j][k];
-                        dp[i][j + 1][k + j * (workers[i] - workers[i - 1])] %= MOD;
+                        dp[i][j + 1][newK] += dp[i - 1][j][k];
+                        dp[i][j + 1][newK] %= MOD;
 
                         if (0 < j)
                         {
                             // 加入一个已有团队并继续保持未闭合
-                            dp[i][j][k + j * (workers[i] - workers[i - 1])] += dp[i - 1][j][k];
-                            dp[i][j][k + j * (workers[i] - workers[i - 1])] %= MOD;
+                            dp[i][j][newK] += dp[i - 1][j][k] * (long long)j;
+                            dp[i][j][newK] %= MOD;
 
                             // 加入一个已有团队并将其闭合
-                            dp[i][j - 1][k + j * (workers[i] - workers[i - 1])] += dp[i - 1][j][k];
-                            dp[i][j - 1][k + j * (workers[i] - workers[i - 1])] %= MOD;
+                            dp[i][j - 1][newK] += dp[i - 1][j][k] * (long long)j;
+                            dp[i][j - 1][newK] %= MOD;
                         }
                     }
                 }

@@ -50,6 +50,8 @@ void divi(int l, int r, int lev)
                 }
             }
         }
+
+        dp[lev][i][weights[i]] = max(dp[lev][i][weights[i]], values[i]);
     }
 
     dp[lev][m + 1][weights[m + 1]] = values[m + 1];
@@ -67,6 +69,8 @@ void divi(int l, int r, int lev)
                 }
             }
         }
+        
+        dp[lev][i][weights[i]] = max(dp[lev][i][weights[i]], values[i]);
     }
 
     for (int i = m + 1; i <= r; i++)
@@ -133,7 +137,21 @@ int main()
         }
         else
         {
-            
+            int bits = __builtin_ctz(mask[l] ^ mask[r]);
+
+            vector<long long> maxL(c + 1, 0);
+            vector<long long> maxR(c + 1, 0);
+
+            for (int j = 1; j <= c; j++)
+            {
+                maxL[j] = max(maxL[j - 1], dp[bits][l][j]);
+                maxR[j] = max(maxR[j - 1], dp[bits][r][j]);
+            }
+
+            for (int j = 0; j <= c; j++)
+            {
+                ans = max(ans, maxL[j] + maxR[c - j]);
+            }
         }
 
         cout << ans << "\n";

@@ -30,7 +30,7 @@ int n, M;
 
 void divi(int l, int r, int lev)
 { // generate dat and mask
-    if (l == r || l == r - 1 || l == r - 2)
+    if (l == r || l == r - 1 || l == r - 2 || l == r - 3)
         return;
 
     int m = (l + r) / 2;
@@ -92,6 +92,60 @@ int main()
    
     divi(0, n - 1, 0);
 
+    int q;
+    cin >> q;
+
+    for (int i = 0; i < q; i++)
+    {
+        int l, r;
+        cin >> l >> r;
+        l --;
+        r --;
+
+        long long ans = 1;
+
+        if (l < r - 3)
+        {
+            int bits = __builtin_ctz(mask[l] ^ mask[r]);
+
+            long long tmp = (long long)dp[bits][l][0] * (long long)dp[bits][r][0];
+            tmp += (long long)dp[bits][l][0];
+            tmp += (long long)dp[bits][r][0];
+            ans += tmp;
+            ans %= mod;
+
+            for (int j = 1; j < M; j++)
+            {
+                tmp = (long long)dp[bits][l][j] * (long long)dp[bits][r][M - j];
+                ans += tmp;
+                ans %= mod;
+            }
+        }
+        else
+        {
+            vector<int> tmp;
+            for (int j = l; j <= r; j++)
+            {
+                int sz = tmp.size();
+                for (int l = 0; l < sz; l++)
+                {
+                    tmp.push_back((tmp[l] + vec[j]) % M);
+                    if (0 == (tmp[l] + vec[j]) % M)
+                    {
+                        ans ++;
+                    }
+                }
+
+                tmp.push_back(vec[j]);
+                if (0 == vec[j])
+                {
+                    ans ++;
+                }
+            }
+        }
+
+        cout << ans << "\n";
+    }
 
     return 0;
 }

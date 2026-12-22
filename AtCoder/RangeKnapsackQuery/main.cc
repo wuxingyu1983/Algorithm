@@ -30,7 +30,7 @@ vector<long long> values;
 
 void divi(int l, int r, int lev)
 { // generate dat and mask
-    if (l == r || l == r - 1)
+    if (l == r || l == r - 1 || l == r - 2)
         return;
 
     int m = (l + r) / 2;
@@ -69,7 +69,7 @@ void divi(int l, int r, int lev)
                 }
             }
         }
-        
+
         dp[lev][i][weights[i]] = max(dp[lev][i][weights[i]], values[i]);
     }
 
@@ -133,6 +133,36 @@ int main()
             if (weights[l] + weights[r] <= c)
             {
                 ans = values[l] + values[r];
+            }
+        }
+        else if (l == r - 2)
+        {
+            vector<int> ws, tmpWs;
+            vector<long long> vs, tmpVs;
+
+            for (int j = l; j <= r; j++)
+            {
+                for (int l = 0; l < ws.size(); l++)
+                {
+                    if (ws[l] + weights[j] <= c)
+                    {
+                        ans = max(ans, vs[l] + values[j]);
+
+                        tmpWs.push_back(ws[l] + weights[j]);
+                        tmpVs.push_back(vs[l] + values[j]);
+                    }
+                }
+
+                ws.insert(ws.end(), tmpWs.begin(), tmpWs.end());
+                vs.insert(vs.end(), tmpVs.begin(), tmpVs.end());
+
+                if (weights[j] <= c)
+                {
+                    ans = max(ans, values[j]);
+
+                    ws.push_back(weights[j]);
+                    vs.push_back(values[j]);
+                }
             }
         }
         else

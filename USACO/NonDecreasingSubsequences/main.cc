@@ -23,10 +23,11 @@ using namespace std;
 
 static const int MAXN = 50001;
 static const int MAXK = 21;
+static const long long MOD = 1000000007;
 
 int n, k;
 vector<int> x, ls, rs, ans;
-int lef[MAXN][MAXK][MAXK], rig[MAXN][MAXK][MAXK];
+long long lef[MAXN][MAXK][MAXK], rig[MAXN][MAXK][MAXK];
 
 void divi(int l, int r, vector<int> v)
 {
@@ -51,8 +52,16 @@ void divi(int l, int r, vector<int> v)
     lef[m][x[m]][x[m]] = 1;
     for (int i = m - 1; i >= l; i--)
     {
-        
- //       lef[i] = min(x[i], lef[i + 1]);
+        memcpy(lef[i], lef[i + 1], sizeof(lef[i]));
+      
+        lef[i][x[i]][x[i]] += 1;
+        for (int begin = x[i]; begin < MAXK; begin++)
+        {
+            for (int end = begin; end < MAXK; end++)
+            {
+                lef[i][x[i]][end] += lef[i + 1][begin][end];
+            }
+        }
     }
 
     // init
@@ -64,7 +73,16 @@ void divi(int l, int r, vector<int> v)
     rig[m + 1][x[m + 1]][x[m + 1]] = 1;
     for (int i = m + 2; i < r + 1; i++)
     {
- //       rig[i] = min(rig[i - 1], x[i]);
+        memcpy(rig[i], rig[i - 1], sizeof(rig[i]));
+        
+        rig[i][x[i]][x[i]] = +1;
+        for (int begin = 1; begin <= x[i]; begin++)
+        {
+            for (int end = begin; end <= x[i]; end++)
+            {
+                rig[i][begin][x[i]] += rig[i - 1][begin][end];
+            }
+        }
     }
 
     vector<int> todo[2];

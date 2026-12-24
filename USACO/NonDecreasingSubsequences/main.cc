@@ -26,7 +26,8 @@ static const int MAXK = 21;
 static const long long MOD = 1000000007;
 
 int n, k;
-vector<int> x, ls, rs, ans;
+vector<int> x, ls, rs;
+vector<long long> ans;
 long long lef[MAXN][MAXK][MAXK], rig[MAXN][MAXK][MAXK];
 
 void divi(int l, int r, vector<int> v)
@@ -60,6 +61,7 @@ void divi(int l, int r, vector<int> v)
             for (int end = begin; end < MAXK; end++)
             {
                 lef[i][x[i]][end] += lef[i + 1][begin][end];
+                lef[i][x[i]][end] %= MOD;
             }
         }
     }
@@ -81,6 +83,7 @@ void divi(int l, int r, vector<int> v)
             for (int end = begin; end <= x[i]; end++)
             {
                 rig[i][begin][x[i]] += rig[i - 1][begin][end];
+                rig[i][begin][x[i]] %= MOD;
             }
         }
     }
@@ -92,7 +95,43 @@ void divi(int l, int r, vector<int> v)
         if (a <= m && m < b)
         { // we can answer the query immediately
             {
-//                ans[t] = min(min(lef[a], x[m]), rig[b]);
+                long long cnt = 0;
+
+                vector<long long> left(MAXK, 0);
+                vector<long long> right(MAXK, 0);
+
+                for (int end = 1; end < MAXK; end++)
+                {
+                    left[end] += left[end - 1];
+                    for (int begin = 1; begin <= end; begin++)
+                    {
+                        if (lef[a][begin][end])
+                        {
+                            cnt += lef[a][begin][end];
+                            left[end] += lef[a][begin][end];
+                        }
+                    }
+                }
+
+                for (int begin = 1; begin < MAXK; begin++)
+                {
+                    for (int end = begin; end < MAXK; end++)
+                    {
+                        if (rig[b][begin][end])
+                        {
+                            cnt += rig[b][begin][end];
+                            right[begin] += rig[b][begin][end];
+                        }
+                    }
+                }
+                
+                for (int i = 1; i < MAXK; i++)
+                {
+                    cnt += (left[i] * right[i]) % MOD;
+                    cnt %= MOD;
+                }
+
+                ans[t] = cnt;
             }
             continue;
         }

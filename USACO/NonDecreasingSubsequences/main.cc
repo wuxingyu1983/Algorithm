@@ -28,7 +28,7 @@ static const long long MOD = 1000000007;
 int n, k;
 vector<int> x, ls, rs;
 vector<long long> ans;
-long long lef[MAXN][MAXK][MAXK], rig[MAXN][MAXK][MAXK];
+int lef[MAXN][MAXK][MAXK], rig[MAXN][MAXK][MAXK];
 
 void divi(int l, int r, vector<int> v)
 {
@@ -38,7 +38,7 @@ void divi(int l, int r, vector<int> v)
     if (l == r)
     {
         for (int _ : v)
-            ans[_] = x[l];
+            ans[_] = 2;
         return;
     }
 
@@ -77,7 +77,7 @@ void divi(int l, int r, vector<int> v)
     {
         memcpy(rig[i], rig[i - 1], sizeof(rig[i]));
         
-        rig[i][x[i]][x[i]] = +1;
+        rig[i][x[i]][x[i]] += 1;
         for (int begin = 1; begin <= x[i]; begin++)
         {
             for (int end = begin; end <= x[i]; end++)
@@ -95,7 +95,7 @@ void divi(int l, int r, vector<int> v)
         if (a <= m && m < b)
         { // we can answer the query immediately
             {
-                long long cnt = 0;
+                long long cnt = 1;
 
                 vector<long long> left(MAXK, 0);
                 vector<long long> right(MAXK, 0);
@@ -108,7 +108,9 @@ void divi(int l, int r, vector<int> v)
                         if (lef[a][begin][end])
                         {
                             cnt += lef[a][begin][end];
+                            cnt %= MOD;
                             left[end] += lef[a][begin][end];
+                            left[end] %= MOD;
                         }
                     }
                 }
@@ -120,7 +122,9 @@ void divi(int l, int r, vector<int> v)
                         if (rig[b][begin][end])
                         {
                             cnt += rig[b][begin][end];
+                            cnt %= MOD;
                             right[begin] += rig[b][begin][end];
+                            right[begin] %= MOD;
                         }
                     }
                 }
@@ -149,6 +153,9 @@ int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+
+    freopen("nondec.in", "r", stdin);
+    freopen("nondec.out", "w", stdout);
     
     cin >> n >> k;
 
@@ -167,6 +174,8 @@ int main()
     for (int i = 0; i < q; i++)
     {
         cin >> ls[i] >> rs[i];
+        ls[i] --;
+        rs[i] --;
     }
     
     vector<int> query(q);

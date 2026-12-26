@@ -28,6 +28,7 @@ vector<bitset<MAXPQ>> mask(MAXPQ);
 vector<int> p1s, q1s, p2s, q2s;
 vector<string> ans;
 char table[MAXPQ][MAXPQ];
+vector<vector<bitset<MAXPQ>>> dp(MAXPQ, vector<bitset<MAXPQ>>(MAXPQ));
 
 void divi(int l, int r, vector<int> v)
 {
@@ -36,18 +37,27 @@ void divi(int l, int r, vector<int> v)
 
     if (l == r)
     {
-        for (int _ : v)
-            ans[_] = "Yes";
+        for (int t : v)
+        {
+            int p = p1s[t], q = q1s[t];
+            if (table[p][q])
+            {
+                ans[t] = "Yes";
+            }
+            else
+            {
+                ans[t] = "No";
+            }
+        }
         return;
     }
-
-    vector<vector<bitset<MAXPQ>>> dp(MAXPQ, vector<bitset<MAXPQ>>(MAXPQ));
 
     int m = (l + r) / 2;
 
     // init
     for (int i = 0; i < MAXPQ; i++)
     {
+        dp[m][i].reset();
         if (table[m][i])
         {
             dp[m][i][i] = 1;
@@ -90,7 +100,7 @@ void divi(int l, int r, vector<int> v)
                 {
                     if (table[m][i])
                     {
-                        if (dp[l][i][q1] && dp[r][i][q2])
+                        if (dp[a][i][q1] && dp[b][i][q2])
                         {
                             ans[t] = "Yes";
                             break;
@@ -166,7 +176,7 @@ int main()
 
     ans.resize(q);
 
-    divi(0, n - 1, query);
+    divi(0, n + m - 2, query);
 
 	for (int i = 0; i < q; i++) cout << ans[i] << '\n';
 

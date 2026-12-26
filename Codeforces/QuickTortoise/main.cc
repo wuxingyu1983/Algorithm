@@ -54,33 +54,61 @@ void divi(int l, int r, vector<int> v)
 
     int m = (l + r) / 2;
 
-    // init
-    for (int i = 0; i < MAXPQ; i++)
+    bool skip = true;
+    for (int t : v)
     {
-        dp[m][i].reset();
-        if (table[m][i])
+        int a = p1s[t], b = p2s[t];
+        if (a <= m && m < b)
         {
-            dp[m][i][i] = 1;
+            skip = false;
+            break;
         }
     }
 
-    for (int i = m - 1; i >= l; i--)
+    if (false == skip)
     {
-        for (int j = 0; j < MAXPQ; j++)
+        // init
+        for (int i = 0; i < MAXPQ; i++)
         {
-            dp[i][j] = dp[i + 1][j] << 1;
-            dp[i][j] |= dp[i + 1][j] >> 1;
-            dp[i][j] &= mask[i];
+            dp[m][i].reset();
+            if (table[m][i])
+            {
+                dp[m][i][i] = 1;
+            }
         }
-    }
 
-    for (int i = m + 1; i <= r; i++)
-    {
-        for (int j = 0; j < MAXPQ; j++)
+        for (int i = m - 1; i >= l; i--)
         {
-            dp[i][j] = dp[i - 1][j] << 1;
-            dp[i][j] |= dp[i - 1][j] >> 1;
-            dp[i][j] &= mask[i];
+            for (int j = 0; j < MAXPQ; j++)
+            {
+                if (dp[i + 1][j].any())
+                {
+                    dp[i][j] = dp[i + 1][j] << 1;
+                    dp[i][j] |= dp[i + 1][j] >> 1;
+                    dp[i][j] &= mask[i];
+                }
+                else
+                {
+                    dp[i][j].reset();
+                }
+            }
+        }
+
+        for (int i = m + 1; i <= r; i++)
+        {
+            for (int j = 0; j < MAXPQ; j++)
+            {
+                if (dp[i - 1][j].any())
+                {
+                    dp[i][j] = dp[i - 1][j] << 1;
+                    dp[i][j] |= dp[i - 1][j] >> 1;
+                    dp[i][j] &= mask[i];
+                }
+                else
+                {
+                    dp[i][j].reset();
+                }
+            }
         }
     }
 
@@ -150,6 +178,9 @@ int main()
     int q;
     cin >> q;
 
+    ans.resize(q);
+    vector<int> query;
+    
     for (int i = 0; i < q; i++)
     {
         int x1, y1, x2, y2;
@@ -169,12 +200,34 @@ int main()
         q1s.push_back(q1);
         p2s.push_back(p2);
         q2s.push_back(q2);
+
+        if (x1 == x2 && y1 == y2 )
+        {
+            if (table[p1][q1])
+            {
+                ans[i] = "Yes";
+            }
+            else
+            {
+                ans[i] = "No";
+            }
+        }
+        else if (1 == x2 - x1 + y2 - y1)
+        {
+            if (table[p1][q1] && table[p2][q2])
+            {
+                ans[i] = "Yes";
+            }
+            else
+            {
+                ans[i] = "No";
+            }
+        }
+        else
+        {
+            query.push_back(i);
+        }
     }
-
-    vector<int> query(q);
-	iota(query.begin(), query.end(), 0);
-
-    ans.resize(q);
 
     divi(0, n + m - 2, query);
 

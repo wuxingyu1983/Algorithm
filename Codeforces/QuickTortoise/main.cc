@@ -25,6 +25,8 @@ static const int MAXPQ = 1000;
 static const int offsetQ = 500;
 
 vector<bitset<MAXPQ>> mask(MAXPQ);
+vector<int> p1s, q1s, p2s, q2s;
+vector<string> ans;
 
 int main()
 {
@@ -57,7 +59,38 @@ int main()
         }
     }
     
-    
+    int q;
+    cin >> q;
+
+    for (int i = 0; i < q; i++)
+    {
+        int x1, y1, x2, y2;
+        cin >> x1 >> y1 >> x2 >> y2;
+        x1 --;
+        y1 --;
+        x2 --;
+        y2 --;
+
+        int p1, q1, p2, q2;
+        p1 = x1 + y1;
+        q1 = x1 - y1 + offsetQ;
+        p2 = x2 + y2;
+        q2 = x2 - y2 + offsetQ;
+
+        p1s.push_back(p1);
+        q1s.push_back(q1);
+        p2s.push_back(p2);
+        q2s.push_back(q2);
+    }
+
+    vector<int> query(q);
+	iota(query.begin(), query.end(), 0);
+
+    ans.resize(q);
+
+//    divi(0, n - 1, query);
+
+	for (int i = 0; i < q; i++) cout << ans[i] << '\n';
 
     return 0;
 }

@@ -27,17 +27,94 @@ static const int offsetQ = 500;
 vector<bitset<MAXPQ>> mask(MAXPQ);
 vector<int> p1s, q1s, p2s, q2s;
 vector<string> ans;
+char table[MAXPQ][MAXPQ];
+
+void divi(int l, int r, vector<int> v)
+{
+    if (v.size() == 0)
+        return;
+
+    if (l == r)
+    {
+        for (int _ : v)
+            ans[_] = "Yes";
+        return;
+    }
+
+    vector<vector<bitset<MAXPQ>>> dp(MAXPQ, vector<bitset<MAXPQ>>(MAXPQ));
+
+    int m = (l + r) / 2;
+
+    // init
+    for (int i = 0; i < MAXPQ; i++)
+    {
+        if (table[m][i])
+        {
+            dp[m][i][i] = 1;
+        }
+    }
+
+    for (int i = m - 1; i >= l; i--)
+    {
+        for (int j = 0; j < MAXPQ; j++)
+        {
+            dp[i][j] = dp[i + 1][j] << 1;
+            dp[i][j] |= dp[i + 1][j] >> 1;
+            dp[i][j] &= mask[i];
+        }
+    }
+
+    for (int i = m + 1; i <= r; i++)
+    {
+        for (int j = 0; j < MAXPQ; j++)
+        {
+            dp[i][j] = dp[i - 1][j] << 1;
+            dp[i][j] |= dp[i - 1][j] >> 1;
+            dp[i][j] &= mask[i];
+        }
+    }
+
+    vector<int> todo[2];
+    for (int t : v)
+    {
+        int a = p1s[t], b = p2s[t];
+        if (a <= m && m < b)
+        { // we can answer the query immediately
+            {
+                ans[t] = "No";
+                
+                int q1 = q1s[t];
+                int q2 = q2s[t];
+
+                for (int i = 0; i < MAXPQ; i++)
+                {
+                    if (table[m][i])
+                    {
+                        if (dp[l][i][q1] && dp[r][i][q2])
+                        {
+                            ans[t] = "Yes";
+                            break;
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+        // otherwise
+        // either [a,b] is contained within [l,m]   -> it's placed into todo[0]
+        // or     [a,b] is contained within [m+1,r] -> it's placed into todo[1]
+        todo[a > m].push_back(t);
+    }
+
+    divi(l, m, todo[0]);
+    divi(m + 1, r, todo[1]);
+} 
 
 int main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-
-    // init
-    for (int i = 0; i < MAXPQ; i++)
-    {
-        mask[i].set();
-    }
+    
 
     int n, m;
     cin >> n >> m;
@@ -49,12 +126,13 @@ int main()
 
         for (int col = 0; col < m; col++)
         {
-            if ('#' == str.at(col))
+            if ('.' == str.at(col))
             {
                 int p = row + col;
                 int q = row - col + offsetQ;
 
-                mask[p][q] = 0;
+                mask[p][q] = 1;
+                table[p][q] = 1;
             }
         }
     }
@@ -88,7 +166,7 @@ int main()
 
     ans.resize(q);
 
-//    divi(0, n - 1, query);
+    divi(0, n - 1, query);
 
 	for (int i = 0; i < q; i++) cout << ans[i] << '\n';
 

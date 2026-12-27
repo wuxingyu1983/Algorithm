@@ -24,7 +24,6 @@ using namespace std;
 static const int MAXPQ = 1000;
 static const int offsetQ = 500;
 
-vector<bitset<MAXPQ>> mask(MAXPQ);
 vector<int> p1s, q1s, p2s, q2s;
 vector<string> ans;
 char table[MAXPQ][MAXPQ];
@@ -81,15 +80,18 @@ void divi(int l, int r, vector<int> v)
         {
             for (int j = 0; j < MAXPQ; j++)
             {
-                if (dp[i + 1][j].any())
-                {
-                    dp[i][j] = dp[i + 1][j] << 1;
-                    dp[i][j] |= dp[i + 1][j] >> 1;
-                    dp[i][j] &= mask[i];
-                }
-                else
+                if (table[i][j])
                 {
                     dp[i][j].reset();
+                    if (j + 1 < MAXPQ)
+                    {
+                        dp[i][j] |= dp[i + 1][j + 1];
+                    }
+
+                    if (0 < j)
+                    {
+                        dp[i][j] |= dp[i + 1][j - 1];
+                    }
                 }
             }
         }
@@ -98,15 +100,18 @@ void divi(int l, int r, vector<int> v)
         {
             for (int j = 0; j < MAXPQ; j++)
             {
-                if (dp[i - 1][j].any())
-                {
-                    dp[i][j] = dp[i - 1][j] << 1;
-                    dp[i][j] |= dp[i - 1][j] >> 1;
-                    dp[i][j] &= mask[i];
-                }
-                else
+                if (table[i][j])
                 {
                     dp[i][j].reset();
+                    if (j + 1 < MAXPQ)
+                    {
+                        dp[i][j] |= dp[i - 1][j + 1];
+                    }
+
+                    if (0 < j)
+                    {
+                        dp[i][j] |= dp[i - 1][j - 1];
+                    }
                 }
             }
         }
@@ -119,21 +124,16 @@ void divi(int l, int r, vector<int> v)
         if (a <= m && m < b)
         { // we can answer the query immediately
             {
-                ans[t] = "No";
-                
                 int q1 = q1s[t];
                 int q2 = q2s[t];
 
-                for (int i = 0; i < MAXPQ; i++)
+                if ((dp[a][q1] & dp[b][q2]).any())
                 {
-                    if (table[m][i])
-                    {
-                        if (dp[a][i][q1] && dp[b][i][q2])
-                        {
-                            ans[t] = "Yes";
-                            break;
-                        }
-                    }
+                    ans[t] = "Yes";
+                }
+                else
+                {
+                    ans[t] = "No";
                 }
             }
             continue;
@@ -169,7 +169,6 @@ int main()
                 int p = row + col;
                 int q = row - col + offsetQ;
 
-                mask[p][q] = 1;
                 table[p][q] = 1;
             }
         }
@@ -185,10 +184,10 @@ int main()
     {
         int x1, y1, x2, y2;
         cin >> x1 >> y1 >> x2 >> y2;
-        x1 --;
-        y1 --;
-        x2 --;
-        y2 --;
+        x1--;
+        y1--;
+        x2--;
+        y2--;
 
         int p1, q1, p2, q2;
         p1 = x1 + y1;
@@ -201,31 +200,38 @@ int main()
         p2s.push_back(p2);
         q2s.push_back(q2);
 
-        if (x1 == x2 && y1 == y2 )
+        if (x1 > x2 || y1 > y2)
         {
-            if (table[p1][q1])
-            {
-                ans[i] = "Yes";
-            }
-            else
-            {
-                ans[i] = "No";
-            }
-        }
-        else if (1 == x2 - x1 + y2 - y1)
-        {
-            if (table[p1][q1] && table[p2][q2])
-            {
-                ans[i] = "Yes";
-            }
-            else
-            {
-                ans[i] = "No";
-            }
+            ans[i] = "No";
         }
         else
         {
-            query.push_back(i);
+            if (x1 == x2 && y1 == y2)
+            {
+                if (table[p1][q1])
+                {
+                    ans[i] = "Yes";
+                }
+                else
+                {
+                    ans[i] = "No";
+                }
+            }
+            else if (1 == x2 - x1 + y2 - y1)
+            {
+                if (table[p1][q1] && table[p2][q2])
+                {
+                    ans[i] = "Yes";
+                }
+                else
+                {
+                    ans[i] = "No";
+                }
+            }
+            else
+            {
+                query.push_back(i);
+            }
         }
     }
 
